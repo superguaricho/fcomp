@@ -42,10 +42,12 @@ Generating goes as follows:
 testGen :: Gen Piece
 testGen = fmap (\x -> Piece [x]) gen
   where gen = fromJust (genGdefault ft undefined) :: Gen (Phrase MajMode)
-        ft  = [("P_1",  0)
-              ,("P_15", 0)
-              ,("D_5",  3)
-              ,("S_3",  3)]
+        ft  = [("P_1",     0)
+              ,("P_15",    0)
+              ,("P_1451",  2)
+              ,("D_1",     2)
+              ,("D_5",     3)
+              ,("S_3",     3)]
 
 main :: IO ()
 main = let k = Key (Note Nothing C) MajMode
