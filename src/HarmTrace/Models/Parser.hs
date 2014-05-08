@@ -5,6 +5,7 @@
 {-# LANGUAGE TypeFamilies           #-}
 {-# LANGUAGE OverlappingInstances   #-}
 {-# LANGUAGE ScopedTypeVariables    #-}
+{-# LANGUAGE PolyKinds              #-}
 
 --------------------------------------------------------------------------------
 -- |

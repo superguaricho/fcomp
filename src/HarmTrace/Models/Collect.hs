@@ -7,6 +7,7 @@
 {-# LANGUAGE ScopedTypeVariables    #-}
 {-# LANGUAGE MultiParamTypeClasses  #-}
 {-# LANGUAGE GADTs                  #-}
+{-# LANGUAGE PolyKinds              #-}
 
 --------------------------------------------------------------------------------
 -- |

@@ -11,6 +11,7 @@
 {-# LANGUAGE UndecidableInstances   #-}
 {-# LANGUAGE OverlappingInstances   #-}
 {-# LANGUAGE GADTs                  #-}
+{-# LANGUAGE DataKinds              #-}
 
 --------------------------------------------------------------------------------
 -- |
@@ -52,8 +53,8 @@ import HarmTrace.Base.MusicRep
 instance ( ToDegree deg, ToClass clss
          ) => ParseG (Surface_Chord deg clss) where
   parseG = pChord deg clss
-    where deg = toDegree (undefined :: deg)
-          clss = toClass (undefined :: clss)
+    where deg = toDegree (Proxy :: Proxy deg)
+          clss = toClass (Proxy :: Proxy clss)
           
 -- generic ad-hoc parser that forms the bridge between the type-level and
 -- value-level representation        
@@ -91,8 +92,8 @@ instance CollectG (Surface_Chord deg clss) ChordToken where
 instance ( ToDegree deg, ToClass clss
          ) => GenerateG (Surface_Chord deg clss) where
   genG _ _ = genChord deg clss
-    where deg = toDegree (undefined :: deg)
-          clss = toClass (undefined :: clss)
+    where deg = toDegree (Proxy :: Proxy deg)
+          clss = toClass (Proxy :: Proxy clss)
 
 genChord :: ScaleDegree -> ClassType -> Maybe (Gen (Surface_Chord deg clss))
 genChord (Note _ Imp) _    = Nothing

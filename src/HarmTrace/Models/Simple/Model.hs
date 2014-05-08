@@ -7,6 +7,8 @@
 {-# LANGUAGE ScopedTypeVariables      #-}
 {-# LANGUAGE TypeFamilies             #-}
 {-# LANGUAGE GADTs                    #-}
+{-# LANGUAGE DataKinds                #-}
+{-# LANGUAGE PolyKinds                #-}
 
 --------------------------------------------------------------------------------
 -- |
@@ -35,14 +37,16 @@ import Language.Haskell.TH.Syntax (Name)
 #define NUMLEVELS T5
 #endif
 
-data MajMode
-data MinMode
+-- data MajMode
+-- data MinMode
+
+data Proxy (t :: k) = Proxy
 
 -- High level structure
-data Piece = forall mode. Piece [Phrase mode]
+data Piece = forall (mode :: Mode). Piece [Phrase mode]
 
 -- The Phrase level
-data Phrase mode where
+data Phrase (mode :: Mode) where
   P_1451   :: Ton mode -> SDom mode -> Dom mode -> Ton mode -> Phrase mode
   P_151    :: Ton mode ->              Dom mode -> Ton mode -> Phrase mode
   P_51     ::                          Dom mode -> Ton mode -> Phrase mode
@@ -51,7 +55,7 @@ data Phrase mode where
 
 -- Harmonic categories
 -- Tonic
-data Ton mode where
+data Ton (mode :: Mode) where
   -- major mode
   T_1      :: SD MajMode I MajClass    -> Ton MajMode
 
@@ -59,14 +63,14 @@ data Ton mode where
   Tm_1     :: SD MinMode I MinClass    -> Ton MinMode
 
 -- Dominant
-data Dom mode where
+data Dom (mode :: Mode) where
   -- major mode
   D_2   :: SD mode V DomClass        -> Dom mode
   -- JPM: I don't fully understand why, but D_1 cannot be the first constructor,
   -- else the generator loops...
   D_1   :: SDom mode -> Dom mode     -> Dom mode
   D_3   :: SD mode V MajClass        -> Dom mode
-  D_4   :: SD MajMode VII MinClass   -> Dom MajMode
+  D_4   :: SD MajMode VII DimClass   -> Dom MajMode
   -- hard-coded V/V
   D_5   :: SD mode II DomClass -> SD mode V DomClass -> Dom mode
   
@@ -75,7 +79,7 @@ data Dom mode where
   Dm_4  :: SD MinMode VII DimClass   -> Dom MinMode
 
 -- Subdominant
-data SDom mode where
+data SDom (mode :: Mode) where
   S_1     :: SD MajMode IV MajClass -> SDom MajMode
   S_2     :: SD mode    II MinClass -> SDom mode    -- dubious for MinMode
   S_3     :: SD MajMode III MinClass -> SD MajMode IV MajClass -> SDom MajMode
@@ -85,9 +89,9 @@ data SDom mode where
 
 -- Limit secondary dominants to a few levels
 -- type SD mode deg clss = Base_SD deg clss NUMLEVELS
-type SD mode deg clss = Surface_Chord deg clss
+type SD (mode :: Mode) (deg :: DiatonicDegree) (clss :: ClassType) = Surface_Chord deg clss
 
-data Surface_Chord deg clss where
+data Surface_Chord (deg :: DiatonicDegree) (clss :: ClassType) where
   Surface_Chord :: ChordToken -> Surface_Chord deg clss
 
 {-
@@ -133,41 +137,41 @@ data Surface_Chord deg clss n where
 --------------------------------------------------------------------------------
 
 -- typelevel chord classes 
-data MajClass
-data MinClass
-data DomClass
-data DimClass
+-- data MajClass
+-- data MinClass
+-- data DomClass
+-- data DimClass
 
 -- Degrees (at the type level)
-data I
-data Ib
-data Is
-data II
-data IIb
-data IIs
-data III
-data IIIb
-data IIIs
-data IV
-data IVb
-data IVs
-data V
-data Vb
-data Vs
-data VI
-data VIb
-data VIs
-data VII
-data VIIb
-data VIIs
+-- data I
+-- data Ib
+-- data Is
+-- data II
+-- data IIb
+-- data IIs
+-- data III
+-- data IIIb
+-- data IIIs
+-- data IV
+-- data IVb
+-- data IVs
+-- data V
+-- data Vb
+-- data Vs
+-- data VI
+-- data VIb
+-- data VIs
+-- data VII
+-- data VIIb
+-- data VIIs
 
 -- Used when we don't want to consider certain possibilities
-data Imp
+-- data Imp
 
 -- Degrees at the value level are in Tokenizer
 -- Type to value conversions
-class ToClass clss where
-  toClass :: clss -> ClassType
+class ToClass (clss :: ClassType) where
+  toClass :: Proxy clss -> ClassType
 
 instance ToClass MajClass where toClass _ = MajClass
 instance ToClass MinClass where toClass _ = MinClass
@@ -175,10 +179,10 @@ instance ToClass DomClass where toClass _ = DomClass
 instance ToClass DimClass where toClass _ = DimClass
 
 -- The class doesn't really matter, since the degree will be impossible to parse
-instance ToClass Imp      where toClass _ = error "toClass Imp"
+instance ToClass NoClass  where toClass _ = error "toClass NoClass"
 
-class ToDegree deg where
-  toDegree :: deg -> ScaleDegree
+class ToDegree (deg :: DiatonicDegree) where
+  toDegree :: Proxy deg -> ScaleDegree
 
 instance ToDegree I     where toDegree _ = Note Nothing I
 instance ToDegree II    where toDegree _ = Note Nothing II
@@ -187,19 +191,6 @@ instance ToDegree IV    where toDegree _ = Note Nothing IV
 instance ToDegree V     where toDegree _ = Note Nothing V
 instance ToDegree VI    where toDegree _ = Note Nothing VI
 instance ToDegree VII   where toDegree _ = Note Nothing VII
-instance ToDegree Ib    where toDegree _ = Note (Just Fl) I
-instance ToDegree IIb   where toDegree _ = Note (Just Fl) II
-instance ToDegree IIIb  where toDegree _ = Note (Just Fl) III
-instance ToDegree IVb   where toDegree _ = Note (Just Fl) IV
-instance ToDegree Vb    where toDegree _ = Note (Just Fl) V
-instance ToDegree VIb   where toDegree _ = Note (Just Fl) VI
-instance ToDegree VIIb  where toDegree _ = Note (Just Fl) VII
-instance ToDegree IIs   where toDegree _ = Note (Just Sh) II
-instance ToDegree IIIs  where toDegree _ = Note (Just Sh) III
-instance ToDegree IVs   where toDegree _ = Note (Just Sh) IV
-instance ToDegree Vs    where toDegree _ = Note (Just Sh) V
-instance ToDegree VIs   where toDegree _ = Note (Just Sh) VI
-instance ToDegree VIIs  where toDegree _ = Note (Just Sh) VII
 
 -- Can't ever parse these
 instance ToDegree Imp   where toDegree _ = Note Nothing Imp
