@@ -1,4 +1,4 @@
-name:                   Composer
+name:                   FComp
 version:                1.0
 synopsis:               Compose music
 description:            Compose music
@@ -20,7 +20,7 @@ flag quickcheck2
   description:          Are we using Quickcheck 2?
   default:              True
 
-executable composer
+executable fcomp
   hs-source-dirs:       src
   other-modules:        HarmTrace.Base.Instances
 
@@ -49,7 +49,7 @@ executable composer
                         ListLike >= 3.0.1, binary >= 0.6.4,
                         uu-parsinglib == 2.7.4.*, HarmTrace-Base == 1.*,
                         instant-generics >= 0.4, ghc-prim >= 0.2,
-                        haskore >= 0.2.0.3, midi >= 0.2.1.1
+                        haskore >= 0.2.0.3, midi >= 0.2.1.1, random >= 1.0
 
   if flag(quickcheck2)
     build-depends:      QuickCheck >= 2.1 && < 2.7
@@ -58,8 +58,6 @@ executable composer
 
   ghc-options:          -Wall
                         -O2 -fno-spec-constr-count -funbox-strict-fields
-                        -fcontext-stack=50
-                        -threaded -feager-blackholing -rtsopts
                         -- Temporary, just while developing
                         -O0
 
@@ -75,7 +73,7 @@ library
                         ListLike >= 3.0.1, binary >= 0.6.4,
                         uu-parsinglib == 2.7.4.*, HarmTrace-Base == 1.*,
                         instant-generics >= 0.4, ghc-prim >= 0.2,
-                        haskore >= 0.2.0.3, midi >= 0.2.1.1
+                        haskore >= 0.2.0.3, midi >= 0.2.1.1, random >= 1.0
 
   if flag(quickcheck2)
     build-depends:      QuickCheck >= 2.1 && < 2.7
@@ -84,8 +82,6 @@ library
 
   ghc-options:          -Wall
                         -O2 -fno-spec-constr-count -funbox-strict-fields
-                        -fcontext-stack=50
-                        -feager-blackholing -rtsopts
                         -- Temporary, just while developing
                         -O0
 

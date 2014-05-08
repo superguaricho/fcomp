@@ -162,9 +162,7 @@ connectNotes g k cl n1@(MelodyNote r1 o1) n2@(MelodyNote r2 o2)
 
 -- Connect from a scale in the current key
 connectNotes g k cl n1@(MelodyNote r1 o1) n2@(MelodyNote r2 o2)
-  = let isLower   r1 r2 = toSemitone r1 <  toSemitone r2
-        isLowerEq r1 r2 = toSemitone r1 <= toSemitone r2
-        scale = notesInKey k
+  = let scale = notesInKey k
         -- scale = notesInChord cl
         line = if n1 < n2
                then n1 : takeWhile (< n2) (dropWhile (<= n1)          scale)

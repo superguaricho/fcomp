@@ -39,7 +39,7 @@ instance Ord MelodyNote where
       else compare o1 o2
 
 compareRoot :: Root -> Root -> Ordering
-compareRoot n1@(Note a1 r1) n2@(Note a2 r2)
+compareRoot n1 n2
   = case (elemIndex n1 roots, elemIndex n2 roots) of
       (Just i1, Just i2) -> compare i1 i2
       _                  -> compare n1 n2 -- probably wrong
