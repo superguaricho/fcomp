@@ -1,0 +1,10 @@
+# Git should ignore the following files
+*.com
+*.dll
+*.exe
+*.o
+*.hi
+dist/*
+# This one keeps annoying me, especially when switching between branches
+# If you do want to change it, add it manually with git add -f
+src/Constants.hs
