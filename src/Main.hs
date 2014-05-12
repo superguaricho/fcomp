@@ -24,6 +24,7 @@ import HarmTrace.Base.MusicRep
 
 import Test.QuickCheck              ( sample' )
 import Data.Maybe                   ( fromJust )
+import Data.Time.Clock              ( getCurrentTime )
 
 --------------------------------------------------------------------------------
 -- Temporary testing code for harmony generation
@@ -53,5 +54,9 @@ testGen = fmap (\x -> Piece [x]) gen
 main :: IO ()
 main = let k = Key (Note Nothing C) MajMode
            perform p = do so <- accompanyIO k p
-                          print so >> playMIDI (songToMIDI so)
+                          t <- getCurrentTime
+                          let fn = filter (/= ':') (show t) ++ ".mid"
+                          print so
+                          writeMIDI fn (songToMIDI so)
+                          playMIDI (songToMIDI so)
        in sample' testGen >>= mapM_ perform

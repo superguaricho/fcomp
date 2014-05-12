@@ -39,20 +39,22 @@ data MyState = MyState { genState     :: StdGen
 accompanyIO :: Key -> Piece -> IO Song
 accompanyIO k p = do gen <- getStdGen
                      let initState = MyState gen k p (getChords p)
-                     return (evalState (accompany k p) initState)
+                     return (evalState (accompany k) initState)
 
-accompany :: Key -> Piece -> State MyState Song
-accompany k p =
-  do let cs = getChords p
-         -- 2.1) Generate candidate melody notes from chords
-         allPossibleRel :: [(ChordToken,[ScaleDegree])]
-         allPossibleRel = [ (c, notesRootedOn (root c) (classType c)) | c <- cs ]
-         allPossible = map (\(c,sds) -> (ctToCL k c, map (sdToNote k) sds))
-                           allPossibleRel
-     candidates <- refine allPossible
-     best <- pickBest candidates
-     final <- embellish best
-     return $ Song k final
+accompany :: Key -> State MyState Song
+accompany k =     allPossible >>= refine >>= pickBest>>= embellish
+              >>= return . Song k
+
+-- 2.1) Generate candidate melody notes from chords
+allPossibleRel :: [ChordToken] -> [(ChordToken,[ScaleDegree])]
+allPossibleRel cs = [ (c, notesRootedOn (root c) (classType c)) | c <- cs ]
+
+allPossible :: State MyState [(ChordLabel,[MelodyNote])]
+allPossible = do k <- get >>= return . keyState
+                 p <- get >>= return . pieceState
+                 let unRel (c,sds) = ( ctToCL k c
+                                     , map (flip MelodyNote 3 . sdToNote k) sds)
+                 return $ map unRel (allPossibleRel (getChords p))
 
 -- All notes that belong to this chord
 notesRootedOn :: ScaleDegree -> ClassType -> [ScaleDegree]
@@ -66,12 +68,11 @@ notesRootedOn sd cls =
   in [ transposeSem sd i | i <- indices ]
 
 -- 2.2) Trim to remove bad candidates
-refine :: [(ChordLabel, [Root])] -> State MyState [(ChordLabel, [MelodyNote])]
-refine cs = 
+refine :: [(ChordLabel, [MelodyNote])] -> State MyState [(ChordLabel, [MelodyNote])]
+refine ((cl,mns):cs) = 
   do k <- get >>= return . keyState
      -- Make sure the first note is one of I, III, or V
-     let ((cl,mns):cs') = map2 (map (\r -> MelodyNote r 3)) cs
-         indices = case keyMode k of
+     let indices = case keyMode k of
                      MajMode -> [0,4,7::Int]
                      MinMode -> [0,3,7]
          ki = toSemitone (keyRoot k)
@@ -79,24 +80,15 @@ refine cs =
          first = map makeNote indices
          firstNotes = let wanted = first `intersect` mns
                       in if null wanted then mns else wanted
-         -- Handle the final two notes
-         lastNotes ns | length ns >= 2 = let (a,b) = splitAt (length ns - 2) ns
-                                         in a ++ cadence b
-                      | otherwise      = ns
-         -- We want a VII-I or II-I movement
-         cadence [(c1,n1),(c2,n2)] = let n1' = if    makeNote 2  `elem` n1
-                                                  && makeNote 11 `elem` n1
-                                               then [makeNote 2, makeNote 11]
-                                               else n1
-                                         -- if I is not on the final chord, pick
-                                         -- V instead (even if it's not part of
-                                         -- the final chord!)
-                                         n2' = if makeNote 0 `elem` n2
-                                               then [makeNote 0]
-                                               else [makeNote 7]
-                                     in [(c1,n1'),(c2,n2')]
-         cadence _                 = error $ "cadence: impossible"
-     return $ ((cl,firstNotes) : lastNotes cs')
+         -- Handle the final note
+         lastNote ns = let (a,[b]) = splitAt (length ns - 1) ns
+                       in a ++ [final b]
+         -- We want the final note to be a I, or, if I is not in the chord, a V
+         final (c,n) = let n' = if makeNote 0 `elem` n
+                                then [makeNote 0]
+                                else [makeNote 7]
+                       in (c,n')
+     return $ ((cl,firstNotes) : lastNote cs)
 
 -- 2.3) Pick one note per chord
 pickBest :: [(ChordLabel, [MelodyNote])] -> State MyState [(ChordLabel, MelodyNote)]
@@ -139,26 +131,24 @@ connectNotes :: StdGen -> Key -> ChordLabel
 connectNotes g k cl n1@(MelodyNote r1 o1) n2@(MelodyNote r2 o2)
   | n1 == n2
 -- embellish repetitions
-  = case fst (randomR (0,3::Int) g) of
-      -- C C -> C C
-      0 -> [n1]
-      -- C C -> C D E C
-      1 -> let scale = notesInChord cl
-           in if n1 `elem` scale 
+  = let scale = notesInChord cl -- this is debatable...
+    in case fst (randomR (0,3::Int) g) of
+         -- C C -> C C
+         0 -> [n1]
+         -- C C -> C D E C
+         1 -> if n1 `elem` scale 
               then take 3 . dropWhile (/= n1) $ scale
               else [n1]
-      -- C C -> C B C
-      2 -> let scale = notesInChord cl
-           in if n1 `elem` scale 
+         -- C C -> C B C
+         2 -> if n1 `elem` scale 
               then take 2 . dropWhile (/= n1) $ reverse scale
               else [n1]
-      -- C C -> C E D C
-      3 -> let scale = notesInChord cl
-               f123_132 [c,d,e] = [c,e,d]
-           in if n1 `elem` scale 
-              then f123_132 . take 3 . dropWhile (/= n1) $ scale
-              else [n1]
-      _ -> error "connectNotes: impossible"
+         -- C C -> C E D C
+         3 -> let f123_132 [c,d,e] = [c,e,d]
+              in if n1 `elem` scale 
+                 then f123_132 . take 3 . dropWhile (/= n1) $ scale
+                 else [n1]
+         _ -> error "connectNotes: impossible"
 
 -- Connect from a scale in the current key
 connectNotes g k cl n1@(MelodyNote r1 o1) n2@(MelodyNote r2 o2)
