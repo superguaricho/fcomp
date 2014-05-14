@@ -69,6 +69,7 @@ notesRootedOn sd cls =
 
 -- 2.2) Trim to remove bad candidates
 refine :: [(ChordLabel, [MelodyNote])] -> State MyState [(ChordLabel, [MelodyNote])]
+refine []            = return []
 refine ((cl,mns):cs) = 
   do k <- get >>= return . keyState
      -- Make sure the first note is one of I, III, or V
@@ -115,6 +116,7 @@ pickBest cs =
 
 -- 2.4) Embellish the melody
 embellish :: [(ChordLabel, MelodyNote)] -> State MyState [(ChordLabel, [MelodyNote])]
+embellish []            = return []
 embellish ((cl,mn):cls) = do g <- get >>= return . genState
                              k <- get >>= return . keyState
                              return $ go k (cl,mn,g) cls
