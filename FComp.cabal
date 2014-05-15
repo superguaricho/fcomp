@@ -16,6 +16,10 @@ tested-with:            GHC == 7.6.1
 
 extra-source-files:     README
 
+source-repository head
+  type:                 git
+  location:             https://bitbucket.org/dreixel/fcomp/
+
 flag quickcheck2
   description:          Are we using Quickcheck 2?
   default:              True
@@ -49,7 +53,8 @@ executable fcomp
                         ListLike >= 3.0.1, binary >= 0.6.4,
                         uu-parsinglib == 2.7.4.*, HarmTrace-Base == 1.*,
                         instant-generics >= 0.4, ghc-prim >= 0.2,
-                        haskore >= 0.2.0.3, midi >= 0.2.1.1, random >= 1.0
+                        haskore >= 0.2.0.3, midi >= 0.2.1.1, random >= 1.0,
+                        time >= 1.4
 
   if flag(quickcheck2)
     build-depends:      QuickCheck >= 2.1 && < 2.7
@@ -58,8 +63,6 @@ executable fcomp
 
   ghc-options:          -Wall
                         -O2 -fno-spec-constr-count -funbox-strict-fields
-                        -- Temporary, just while developing
-                        -O0
 
   ghc-prof-options:     -auto-all
 
@@ -73,7 +76,8 @@ library
                         ListLike >= 3.0.1, binary >= 0.6.4,
                         uu-parsinglib == 2.7.4.*, HarmTrace-Base == 1.*,
                         instant-generics >= 0.4, ghc-prim >= 0.2,
-                        haskore >= 0.2.0.3, midi >= 0.2.1.1, random >= 1.0
+                        haskore >= 0.2.0.3, midi >= 0.2.1.1, random >= 1.0,
+                        time >= 1.4
 
   if flag(quickcheck2)
     build-depends:      QuickCheck >= 2.1 && < 2.7
@@ -82,8 +86,6 @@ library
 
   ghc-options:          -Wall
                         -O2 -fno-spec-constr-count -funbox-strict-fields
-                        -- Temporary, just while developing
-                        -O0
 
   ghc-prof-options:     -auto-all
 
