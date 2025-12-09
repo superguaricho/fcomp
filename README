@@ -1,1 +1,7 @@
-Composer
+# Composer
+
+**Note on this Fork**
+
+This repository is a fork of the original `fcomp` project, updated to compile with GHC 9.4.8. This process involved including modified versions of the `haskore` and `instant-generics` libraries, as well as making several adjustments to the main `fcomp` source code.
+
+For more information about the project, please refer to the paper in [`./docs/fghm2014.pdf`](./docs/fghm2014.pdf).
