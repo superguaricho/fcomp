@@ -32,7 +32,7 @@ module HarmTrace.Models.Simple.Instances where
 import Generics.Instant.TH
 
 -- Parser stuff
-import Text.ParserCombinators.UU hiding ((<$$>), (<**>))
+import Text.ParserCombinators.UU hiding (P, (<$$>), (<**>))
 import Text.ParserCombinators.UU.BasicInstances
 
 -- Music stuff
@@ -46,6 +46,27 @@ import HarmTrace.HAnTree.HAn
 import HarmTrace.Models.ChordTokens as CT
 import HarmTrace.Base.MusicRep
 
+--------------------------------------------------------------------------------
+-- Instances of Representable for music datatypes
+--------------------------------------------------------------------------------
+
+deriveAllL allTypes
+
+$(fmap join $ mapM (\t -> gadtInstance ''ParseG t 'parseG 'parseGdefault)
+  allTypes)
+
+$(fmap join $ mapM (\t -> gadtInstance ''GenerateG t 'genG 'genGdefault)
+  allTypes)
+
+$(fmap join $ mapM (\t -> simplInstance ''GTree t 'gTree 'gTreeDefault)
+  allTypes)
+
+--------------------------------------------------------------------------------
+-- ChordToken as tokens
+--------------------------------------------------------------------------------
+
+instance IsLocationUpdatedBy Int ChordToken where 
+  advance p c = p + chordNumReps c
 --------------------------------------------------------------------------------
 -- The non-generic part of the parser
 --------------------------------------------------------------------------------
@@ -110,24 +131,3 @@ instance GTree Piece where -- we take the children to skip a "list node"
 instance GTree (Surface_Chord deg clss) where
   gTree (Surface_Chord c) = [Node (HAnChord c) [] Nothing]
 
---------------------------------------------------------------------------------
--- Instances of Representable for music datatypes
---------------------------------------------------------------------------------
-
-deriveAllL allTypes
-
-$(fmap join $ mapM (\t -> gadtInstance ''ParseG t 'parseG 'parseGdefault)
-  allTypes)
-
-$(fmap join $ mapM (\t -> gadtInstance ''GenerateG t 'genG 'genGdefault)
-  allTypes)
-
-$(fmap join $ mapM (\t -> simplInstance ''GTree t 'gTree 'gTreeDefault)
-  allTypes)
-
---------------------------------------------------------------------------------
--- ChordToken as tokens
---------------------------------------------------------------------------------
-
-instance IsLocationUpdatedBy Int ChordToken where 
-  advance p c = p + chordNumReps c

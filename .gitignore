@@ -8,3 +8,14 @@ dist/*
 # This one keeps annoying me, especially when switching between branches
 # If you do want to change it, add it manually with git add -f
 src/Constants.hs
+
+# Haskell / Cabal
+dist-newstyle/
+*.o
+*.hi
+*.so
+*.a
+*~
+*.dump-splices
+*.dyn_hi
+*.dyn_o
